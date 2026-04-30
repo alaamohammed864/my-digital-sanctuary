@@ -5,35 +5,44 @@ import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, AreaChart,
 
 /**
  * CDU-04 Digital Twin Dashboard.
- * Simulated WebSocket via setInterval (replace w/ real WS in prod).
- * prefers-reduced-motion: pulses are disabled via CSS media query.
+ * SSR-safe: initial state is deterministic (no Math.random in initializer).
+ * Live data starts after mount via setInterval.
  */
 type Tick = { t: string; pressure: number; temp: number; flow: number };
 
-function useSimulatedTicks(maxPoints = 30) {
-  const [data, setData] = useState<Tick[]>(() =>
-    Array.from({ length: maxPoints }, (_, i) => ({
-      t: `${i}s`,
-      pressure: 110 + Math.random() * 10,
-      temp: 340 + Math.random() * 20,
-      flow: 820 + Math.random() * 60,
-    }))
-  );
+const SEED: Tick[] = Array.from({ length: 30 }, (_, i) => {
+  // Deterministic sine-based seed so server & client match on hydrate
+  const s1 = Math.sin(i * 0.7);
+  const s2 = Math.sin(i * 0.55 + 1);
+  const s3 = Math.sin(i * 0.4 + 2);
+  return {
+    t: `${i}s`,
+    pressure: 110 + s1 * 6,
+    temp: 348 + s2 * 12,
+    flow: 845 + s3 * 28,
+  };
+});
+
+function useLiveTicks(maxPoints = 30) {
+  const [data, setData] = useState<Tick[]>(SEED);
+  const [mounted, setMounted] = useState(false);
   useEffect(() => {
+    setMounted(true);
     const id = setInterval(() => {
       setData((prev) => {
-        const next = [...prev.slice(1), {
-          t: `${parseInt(prev[prev.length - 1].t) + 1}s`,
-          pressure: Math.max(95, Math.min(125, prev[prev.length - 1].pressure + (Math.random() - 0.5) * 4)),
-          temp:     Math.max(320, Math.min(370, prev[prev.length - 1].temp + (Math.random() - 0.5) * 6)),
-          flow:     Math.max(780, Math.min(880, prev[prev.length - 1].flow + (Math.random() - 0.5) * 12)),
-        }];
-        return next;
+        const last = prev[prev.length - 1];
+        const next: Tick = {
+          t: `${parseInt(last.t) + 1}s`,
+          pressure: Math.max(95, Math.min(125, last.pressure + (Math.random() - 0.5) * 4)),
+          temp:     Math.max(320, Math.min(370, last.temp + (Math.random() - 0.5) * 6)),
+          flow:     Math.max(780, Math.min(880, last.flow + (Math.random() - 0.5) * 12)),
+        };
+        return [...prev.slice(1), next];
       });
     }, 1500);
     return () => clearInterval(id);
-  }, []);
-  return data;
+  }, [maxPoints]);
+  return { data, mounted };
 }
 
 function StatusDot({ status }: { status: "ok" | "warn" | "alert" }) {
@@ -48,20 +57,21 @@ function StatusDot({ status }: { status: "ok" | "warn" | "alert" }) {
 }
 
 function MetricCard({
-  icon: Icon, label, value, unit, status, accent,
+  icon: Icon, label, value, unit, status, accent, mounted,
 }: {
-  icon: typeof Gauge; label: string; value: number | string; unit: string;
-  status: "ok" | "warn" | "alert"; accent: string;
+  icon: typeof Gauge; label: string; value: number; unit: string;
+  status: "ok" | "warn" | "alert"; accent: string; mounted: boolean;
 }) {
   return (
     <div className="glass-strong relative overflow-hidden rounded-2xl p-5">
       <div className="absolute right-0 top-0 h-24 w-24 rounded-full opacity-30 blur-2xl" style={{ background: accent }} />
       <div className="flex items-start justify-between">
-        <Icon className="h-5 w-5 text-accent" />
+        <Icon className="h-5 w-5 text-primary" />
         <StatusDot status={status} />
       </div>
-      <div className="mt-4 font-mono text-3xl font-bold tabular-nums">
-        {typeof value === "number" ? value.toFixed(1) : value}
+      {/* suppressHydrationWarning because numbers update post-mount */}
+      <div className="mt-4 font-mono text-3xl font-bold tabular-nums" suppressHydrationWarning>
+        {mounted ? value.toFixed(1) : value.toFixed(1)}
         <span className="ml-1 text-sm font-normal text-muted-foreground">{unit}</span>
       </div>
       <div className="mt-1 text-xs uppercase tracking-wider text-muted-foreground">{label}</div>
@@ -70,52 +80,42 @@ function MetricCard({
 }
 
 export function DigitalTwin() {
-  const data = useSimulatedTicks();
+  const { data, mounted } = useLiveTicks();
   const latest = data[data.length - 1];
 
   const alerts = useMemo(() => [
-    { type: "ok" as const,    text: "PS1 — منظومة فصل الغاز تعمل ضمن الحدود", time: "منذ 2 د" },
-    { type: "warn" as const,  text: "Lahis Pump #02 — ارتفاع طفيف في الاهتزاز", time: "منذ 5 د" },
-    { type: "ok" as const,    text: "خط الأنبوب 120 بار — ضغط مستقر", time: "منذ 8 د" },
+    { type: "ok" as const,    text: "PS1 — Gas separation module within limits",     time: "2m ago" },
+    { type: "warn" as const,  text: "Lahis Pump #02 — slight vibration increase",    time: "5m ago" },
+    { type: "ok" as const,    text: "120-bar pipeline — pressure stable",             time: "8m ago" },
   ], []);
 
   return (
-    <section id="twin" className="relative mx-auto max-w-7xl px-6 py-32">
-      <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
-        <div>
-          <div className="mb-3 inline-block rounded-full glass px-3 py-1 text-xs tracking-widest text-accent">
-            03 · LIVE
-          </div>
-          <h2 className="font-display text-4xl font-bold md:text-5xl">
-            التوأم الرقمي · <span className="text-gradient">CDU-04</span>
-          </h2>
-          <p className="mt-3 max-w-xl text-muted-foreground">
-            مراقبة لحظية لبرج تقطير صناعي. بيانات محاكاة بمعدل 1.5s — جاهز للربط مع WebSocket حقيقي.
-          </p>
-        </div>
-        <div className="glass flex items-center gap-3 rounded-full px-4 py-2 text-xs">
-          <StatusDot status="ok" />
-          <span className="font-mono">SYSTEM ONLINE</span>
-        </div>
+    <section id="twin" className="relative mx-auto max-w-[1200px] px-6 py-32 md:px-12">
+      <div className="mb-14 text-center">
+        <p className="mb-4 text-[11px] font-medium tracking-[0.3em] text-primary">// 02 · LIVE</p>
+        <h2 className="font-display text-4xl font-bold md:text-6xl">
+          Digital Twin <span className="text-primary">Dashboard</span>
+        </h2>
+        <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
+          Real-time monitoring interface for industrial infrastructure — built with modern web tech.
+        </p>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-12">
-        {/* Metric cards */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:col-span-12">
-          <MetricCard icon={Gauge}       label="الضغط (Pressure)" value={latest.pressure} unit="bar"   status={latest.pressure > 120 ? "warn" : "ok"} accent="oklch(0.78 0.18 200 / 0.6)" />
-          <MetricCard icon={Thermometer} label="الحرارة (Temp)"   value={latest.temp}     unit="°C"    status={latest.temp > 365 ? "warn" : "ok"}     accent="oklch(0.65 0.25 25 / 0.5)" />
-          <MetricCard icon={Droplets}    label="التدفق (Flow)"    value={latest.flow}     unit="m³/h"  status="ok"                                     accent="oklch(0.62 0.25 300 / 0.5)" />
+          <MetricCard mounted={mounted} icon={Gauge}       label="System Pressure"  value={latest.pressure} unit="bar"   status={latest.pressure > 120 ? "warn" : "ok"} accent="oklch(0.62 0.25 300 / 0.6)" />
+          <MetricCard mounted={mounted} icon={Thermometer} label="Core Temperature" value={latest.temp}     unit="°C"    status={latest.temp > 365 ? "warn" : "ok"}     accent="oklch(0.65 0.25 25 / 0.5)" />
+          <MetricCard mounted={mounted} icon={Droplets}    label="Flow Rate"        value={latest.flow}     unit="m³/h"  status="ok"                                     accent="oklch(0.78 0.18 200 / 0.5)" />
         </div>
 
-        {/* Main chart */}
         <div className="glass-strong rounded-2xl p-6 lg:col-span-8">
           <div className="mb-4 flex items-center justify-between">
-            <h3 className="flex items-center gap-2 font-display font-semibold">
-              <Activity className="h-4 w-4 text-accent" /> Pressure & Temperature Trend
+            <h3 className="flex items-center gap-2 font-display text-sm font-semibold tracking-wider">
+              <Activity className="h-4 w-4 text-primary" /> PRESSURE & TEMPERATURE
             </h3>
             <div className="flex gap-3 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-accent" /> Pressure</span>
-              <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-primary" /> Temp</span>
+              <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-primary" /> Pressure</span>
+              <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-accent" /> Temp</span>
             </div>
           </div>
           <div className="h-64">
@@ -123,34 +123,27 @@ export function DigitalTwin() {
               <AreaChart data={data}>
                 <defs>
                   <linearGradient id="pGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="oklch(0.78 0.18 200)" stopOpacity={0.5} />
-                    <stop offset="95%" stopColor="oklch(0.78 0.18 200)" stopOpacity={0} />
+                    <stop offset="5%" stopColor="oklch(0.62 0.25 300)" stopOpacity={0.45} />
+                    <stop offset="95%" stopColor="oklch(0.62 0.25 300)" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="tGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="oklch(0.65 0.22 295)" stopOpacity={0.5} />
-                    <stop offset="95%" stopColor="oklch(0.65 0.22 295)" stopOpacity={0} />
+                    <stop offset="5%" stopColor="oklch(0.78 0.18 200)" stopOpacity={0.45} />
+                    <stop offset="95%" stopColor="oklch(0.78 0.18 200)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid stroke="oklch(1 0 0 / 0.05)" strokeDasharray="3 3" />
                 <XAxis dataKey="t" stroke="oklch(0.7 0.03 255)" fontSize={10} />
                 <YAxis stroke="oklch(0.7 0.03 255)" fontSize={10} />
-                <Tooltip
-                  contentStyle={{
-                    background: "oklch(0.18 0.05 262 / 0.95)",
-                    border: "1px solid oklch(1 0 0 / 0.12)",
-                    borderRadius: 12, fontSize: 12,
-                  }}
-                />
-                <Area type="monotone" dataKey="pressure" stroke="oklch(0.78 0.18 200)" strokeWidth={2} fill="url(#pGrad)" />
-                <Area type="monotone" dataKey="temp"     stroke="oklch(0.65 0.22 295)" strokeWidth={2} fill="url(#tGrad)" />
+                <Tooltip contentStyle={{ background: "oklch(0.18 0.05 262 / 0.95)", border: "1px solid oklch(1 0 0 / 0.12)", borderRadius: 12, fontSize: 12 }} />
+                <Area type="monotone" dataKey="pressure" stroke="oklch(0.62 0.25 300)" strokeWidth={2} fill="url(#pGrad)" />
+                <Area type="monotone" dataKey="temp"     stroke="oklch(0.78 0.18 200)" strokeWidth={2} fill="url(#tGrad)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        {/* Alerts feed */}
         <div className="glass-strong rounded-2xl p-6 lg:col-span-4">
-          <h3 className="mb-4 font-display font-semibold">سجل الأحداث</h3>
+          <h3 className="mb-4 font-display text-sm font-semibold tracking-wider">EVENT LOG</h3>
           <ul className="space-y-3">
             {alerts.map((a, i) => (
               <li key={i} className="flex items-start gap-3 rounded-xl bg-secondary/40 p-3">
@@ -166,10 +159,9 @@ export function DigitalTwin() {
           </ul>
         </div>
 
-        {/* Flow chart */}
         <div className="glass-strong rounded-2xl p-6 lg:col-span-12">
-          <h3 className="mb-4 flex items-center gap-2 font-display font-semibold">
-            <Droplets className="h-4 w-4 text-accent" /> Flow Rate (m³/h)
+          <h3 className="mb-4 flex items-center gap-2 font-display text-sm font-semibold tracking-wider">
+            <Droplets className="h-4 w-4 text-primary" /> FLOW RATE (m³/h)
           </h3>
           <div className="h-40">
             <ResponsiveContainer width="100%" height="100%">
@@ -178,7 +170,7 @@ export function DigitalTwin() {
                 <XAxis dataKey="t" stroke="oklch(0.7 0.03 255)" fontSize={10} />
                 <YAxis stroke="oklch(0.7 0.03 255)" fontSize={10} domain={[760, 900]} />
                 <Tooltip contentStyle={{ background: "oklch(0.18 0.05 262 / 0.95)", border: "1px solid oklch(1 0 0 / 0.12)", borderRadius: 12, fontSize: 12 }} />
-                <Line type="monotone" dataKey="flow" stroke="oklch(0.72 0.18 160)" strokeWidth={2} dot={false} />
+                <Line type="monotone" dataKey="flow" stroke="oklch(0.72 0.18 160)" strokeWidth={2} dot={false} isAnimationActive={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>

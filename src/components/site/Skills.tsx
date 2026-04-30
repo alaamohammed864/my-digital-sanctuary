@@ -1,84 +1,65 @@
 import { motion } from "framer-motion";
-import { Code2, Cpu, Brain, HardHat, Box, Bot } from "lucide-react";
+import { Wrench, Code2, Brain, ShieldAlert } from "lucide-react";
 
 const groups = [
   {
+    icon: Wrench,
+    title: "Engineering Software",
+    items: ["AutoCAD", "SolidWorks", "CATIA", "Revit", "ANSYS (Fluent, Granta)", "ETABS", "SAP2000", "Tekla", "Primavera P6", "Lumion", "V-Ray", "Plaxis", "MATLAB"],
+  },
+  {
     icon: Code2,
-    title: "تطوير الويب",
-    color: "from-accent to-primary",
-    items: ["React", "Vite", "TypeScript", "Three.js", "WebGL", "Tailwind", "HTML/CSS/JS"],
-  },
-  {
-    icon: Box,
-    title: "التصميم والمحاكاة 3D",
-    color: "from-primary to-accent",
-    items: ["AutoCAD", "SolidWorks", "CATIA", "Fusion 360", "Inventor", "Blender", "SketchUp", "Rhino", "3ds Max", "Lumion", "Twinmotion"],
-  },
-  {
-    icon: HardHat,
-    title: "الهندسة الإنشائية",
-    color: "from-accent to-emerald-pulse",
-    items: ["ETABS", "SAP2000", "STAAD.Pro", "Tekla", "SAFE", "Robot Structural", "ProtaStructure", "CYPECAD"],
-  },
-  {
-    icon: Cpu,
-    title: "التحليل الهندسي",
-    color: "from-primary to-violet-glow",
-    items: ["ANSYS Fluent", "Granta Selector", "Abaqus", "COMSOL", "MATLAB", "Simulink", "LS-DYNA", "ALOHA"],
+    title: "Web & Creative",
+    items: ["React", "Vite", "Three.js", "WebGL", "Framer Motion", "GSAP", "TailwindCSS", "TypeScript"],
   },
   {
     icon: Brain,
-    title: "الذكاء الاصطناعي",
-    color: "from-violet-glow to-accent",
-    items: ["LLM Engineering", "Prompt Architecture", "AI Agents (RUTO)", "NLP Tools", "Workflow Automation"],
+    title: "AI & Automation",
+    items: ["LLM Prompt Engineering", "AI Agents (RUTO)", "Telegram Bots (Python)", "NLP Tooling", "CNC G-code Conversion"],
   },
   {
-    icon: Bot,
-    title: "الأتمتة والبرمجة",
-    color: "from-accent to-amber-warn",
-    items: ["Python Bots", "C++ Data Structures", "VBA Excel", "G-code / CNC", "SCADA", "EPLAN"],
+    icon: ShieldAlert,
+    title: "Industrial / HSE",
+    items: ["Cold Work Permits", "Lift Planning", "Safety Supervision", "Digital Twins", "ALOHA Gas Modeling"],
   },
 ];
 
 export function Skills() {
   return (
-    <section id="skills" className="relative mx-auto max-w-7xl px-6 py-32">
+    <section id="skills" className="relative mx-auto max-w-[1200px] px-6 py-32 md:px-12">
       <div className="mb-14 text-center">
-        <div className="mb-3 inline-block rounded-full glass px-3 py-1 text-xs tracking-widest text-accent">
-          02 · STACK
-        </div>
-        <h2 className="font-display text-4xl font-bold md:text-5xl">
-          ترسانة <span className="text-gradient">تقنية متعددة الأبعاد</span>
+        <p className="mb-4 text-[11px] font-medium tracking-[0.3em] text-primary">// 05 · STACK</p>
+        <h2 className="font-display text-4xl font-bold md:text-6xl">
+          Technical <span className="text-primary">Arsenal</span>
         </h2>
-        <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">
-          أكثر من 50 أداة متخصصة عبر التصميم، التحليل، الإنشاء، الأتمتة، والذكاء الاصطناعي.
-        </p>
       </div>
 
-      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-2">
         {groups.map((g, idx) => (
           <motion.div
             key={g.title}
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.6, delay: idx * 0.07, ease: [0.22, 1, 0.36, 1] }}
-            className="glass group relative overflow-hidden rounded-3xl p-6"
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.6, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
+            className="glass-strong group relative overflow-hidden rounded-3xl p-7"
           >
-            <div
-              className={`absolute -right-12 -top-12 h-40 w-40 rounded-full bg-gradient-to-br ${g.color} opacity-20 blur-3xl transition-opacity duration-500 group-hover:opacity-40`}
-            />
-            <g.icon className="h-7 w-7 text-accent" />
-            <h3 className="mt-4 font-display text-xl font-semibold">{g.title}</h3>
-            <div className="mt-5 flex flex-wrap gap-2">
-              {g.items.map((it) => (
-                <span
-                  key={it}
-                  className="rounded-full border border-border bg-secondary/40 px-3 py-1 text-xs text-muted-foreground transition-colors hover:border-accent hover:text-foreground"
-                >
-                  {it}
+            <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-primary/20 blur-3xl transition-opacity duration-500 group-hover:opacity-60" />
+            <div className="relative">
+              <div className="flex items-center gap-3">
+                <span className="grid h-10 w-10 place-items-center rounded-xl border border-primary/30 bg-primary/10">
+                  <g.icon className="h-5 w-5 text-primary" />
                 </span>
-              ))}
+                <h3 className="font-display text-lg font-semibold">{g.title}</h3>
+              </div>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {g.items.map((it) => (
+                  <span key={it}
+                    className="rounded-full border border-border bg-secondary/40 px-3 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground">
+                    {it}
+                  </span>
+                ))}
+              </div>
             </div>
           </motion.div>
         ))}
