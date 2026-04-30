@@ -32,6 +32,12 @@ export const Route = createRootRoute({
       { title: "Eng. Alaa Mohammed · علاء محمد" },
       { name: "description", content: "Materials Engineer & AI-Driven Web Architect from Basra, Iraq." },
       { name: "author", content: "Alaa Mohammed" },
+      { property: "og:title", content: "Eng. Alaa Mohammed · علاء محمد" },
+      { name: "twitter:title", content: "Eng. Alaa Mohammed · علاء محمد" },
+      { property: "og:description", content: "Materials Engineer & AI-Driven Web Architect from Basra, Iraq." },
+      { name: "twitter:description", content: "Materials Engineer & AI-Driven Web Architect from Basra, Iraq." },
+      { name: "twitter:card", content: "summary" },
+      { property: "og:type", content: "website" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
