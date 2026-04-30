@@ -1,85 +1,91 @@
 import { motion } from "framer-motion";
-import { ExternalLink, Github } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
-type Project = {
+import imgRefinery     from "@/assets/proj-refinery.jpg";
+import imgSkillbridge  from "@/assets/proj-skillbridge.jpg";
+import imgSafetyhub    from "@/assets/proj-safetyhub.jpg";
+import imgVitalflow    from "@/assets/proj-vitalflow.jpg";
+import imgSafesight    from "@/assets/proj-safesight.jpg";
+import imgForge        from "@/assets/proj-forge.jpg";
+import imgMaterial     from "@/assets/proj-material.jpg";
+import imgLifting      from "@/assets/proj-lifting.jpg";
+import imgAxiom        from "@/assets/proj-axiom.jpg";
+import imgFlow         from "@/assets/proj-flowguardian.jpg";
+import imgBrave        from "@/assets/proj-brave.jpg";
+import imgOpti         from "@/assets/proj-opticanvas.jpg";
+
+type P = {
   title: string;
   desc: string;
-  tag: string;
-  live?: string;
-  repo?: string;
-  accent: string;
+  tags: string[];
+  href: string;
+  img: string;
 };
 
-const projects: Project[] = [
-  { title: "Refinery Vision",        desc: "نظام مراقبة بصري ذكي للمصافي بتحليل لحظي للمؤشرات.",      tag: "Digital Twin",     live: "https://refinery-vision.vercel.app/",     repo: "https://github.com/alaamohammed864/refinery-vision",     accent: "from-accent to-primary" },
-  { title: "Forge AI · CAD",         desc: "تصميم هندسي مدعوم بالذكاء الاصطناعي وتوليد G-code.",      tag: "AI / CAD",         live: "https://forge-ai-cad.vercel.app/",        repo: "https://github.com/alaamohammed864/forge-ai-cad",        accent: "from-primary to-violet-glow" },
-  { title: "Material Forensics",     desc: "تحليل وفحص المواد بمنهجية جنائية هندسية.",                 tag: "Materials",        live: "https://material-forensics.vercel.app/",  repo: "https://github.com/alaamohammed864/material-forensics", accent: "from-violet-glow to-accent" },
-  { title: "Lift Safe Pro",          desc: "إدارة خطط الرفع للمعدات الثقيلة والكرينات بأمان.",         tag: "HSE / Lifting",    live: "https://lifting-sigma.vercel.app/",       repo: "https://github.com/alaamohammed864/lift-safe-pro",       accent: "from-accent to-emerald-pulse" },
-  { title: "Safe Sight AI",          desc: "أمان وسلامة صناعية بالرؤية الحاسوبية.",                    tag: "Computer Vision",  live: "https://safe-sight-ai-delta.vercel.app/", repo: "https://github.com/alaamohammed864/safe-sight-ai",      accent: "from-amber-warn to-accent" },
-  { title: "VitalFlow AI",           desc: "نظام ذكاء اصطناعي حيوي لتحليل التدفقات الحرجة.",           tag: "Healthcare AI",    live: "https://vitalflow-ai-ten.vercel.app/",    repo: "https://github.com/alaamohammed864/vitalflow-ai",       accent: "from-primary to-accent" },
-  { title: "SkillBridge EdTech",     desc: "منصة تعليم تكنولوجية تربط المهارات بالسوق.",                tag: "EdTech",           live: "https://skillbridge-edtech-phi.vercel.app/", repo: "https://github.com/alaamohammed864/skillbridge-edtech", accent: "from-accent to-primary" },
-  { title: "Brave Solver Studio",    desc: "استوديو حلول برمجية لمشكلات هندسية معقدة.",                 tag: "Engineering",      live: "https://brave-solver-studio.vercel.app/", repo: "https://github.com/alaamohammed864/brave-solver-studio", accent: "from-violet-glow to-primary" },
-  { title: "Axiom Visual Monitor",   desc: "مراقبة بصرية ذكية للأنظمة الصناعية الحرجة.",                tag: "Monitoring",       live: "https://axiom-visual-monitor.vercel.app/", repo: "https://github.com/alaamohammed864/axiom-visual-monitor", accent: "from-accent to-violet-glow" },
-  { title: "Flow Guardian IQ",       desc: "حارس تدفقات السوائل بالذكاء الاصطناعي.",                    tag: "Industrial AI",    live: "https://flow-guardian-iq-gbkz.vercel.app/", accent: "from-emerald-pulse to-accent" },
-  { title: "Safety Hub Pro",         desc: "محور سلامة احترافي للمنشآت الصناعية.",                      tag: "HSE",              live: "https://safety-hub-pro-9p4g.vercel.app/", accent: "from-amber-warn to-crimson-alert" },
-  { title: "OptiCanvas Hub",         desc: "لوحة تصميم ذكية مع عناصر تفاعلية متقدمة.",                  tag: "Design Tools",     live: "https://opticanvas-hub.vercel.app/#canvas", accent: "from-primary to-accent" },
+const projects: P[] = [
+  { title: "Refinery Vision",    desc: "Digital twin for real-time refinery monitoring and telemetry.",    tags: ["React", "Three.js", "WebGL"],     href: "https://refinery-vision.vercel.app/",     img: imgRefinery },
+  { title: "SkillBridge EdTech", desc: "Modern educational platform connecting students with courses.",     tags: ["React", "Vite", "Tailwind"],      href: "https://skillbridge-edtech-phi.vercel.app/", img: imgSkillbridge },
+  { title: "Safety Hub Pro",     desc: "Industrial safety dashboard and hazard monitoring system.",         tags: ["Dashboard", "Recharts", "UI/UX"], href: "https://safety-hub-pro-9p4g.vercel.app/", img: imgSafetyhub },
+  { title: "VitalFlow AI",       desc: "AI-driven fluid dynamics and pipe network optimization.",            tags: ["AI", "Visualization"],            href: "https://vitalflow-ai-ten.vercel.app/",    img: imgVitalflow },
+  { title: "Safe Sight AI",      desc: "Computer vision application for site security and compliance.",     tags: ["Computer Vision", "Dashboard"],   href: "https://safe-sight-ai-delta.vercel.app/", img: imgSafesight },
+  { title: "Forge AI · CAD",     desc: "Generative AI assisted mechanical design and CAD wireframing.",      tags: ["CAD", "AI Agent"],                href: "https://forge-ai-cad.vercel.app/",        img: imgForge },
+  { title: "Material Forensics", desc: "Microscopic stress analysis and material property visualization.",   tags: ["Materials Science", "WebGL"],     href: "https://material-forensics.vercel.app/",  img: imgMaterial },
+  { title: "Lifting Sigma",      desc: "Mechanical lifting and crane load capacity calculator.",             tags: ["Engineering", "Tools"],           href: "https://lifting-sigma.vercel.app/",       img: imgLifting },
+  { title: "Axiom Monitor",      desc: "Advanced visual monitor for industrial telemetry.",                  tags: ["Telemetry", "Real-time"],         href: "https://axiom-visual-monitor.vercel.app/", img: imgAxiom },
+  { title: "Flow Guardian IQ",   desc: "AI guardian for fluid pipelines — anomaly and leak detection.",     tags: ["Industrial AI"],                  href: "https://flow-guardian-iq-gbkz.vercel.app/", img: imgFlow },
+  { title: "Brave Solver Studio",desc: "Software solutions studio for complex engineering problems.",        tags: ["Engineering", "Software"],        href: "https://brave-solver-studio.vercel.app/", img: imgBrave },
+  { title: "OptiCanvas Hub",     desc: "Smart canvas with advanced interactive design primitives.",          tags: ["Design Tools"],                   href: "https://opticanvas-hub.vercel.app/#canvas", img: imgOpti },
 ];
 
 export function Projects() {
   return (
-    <section id="projects" className="relative mx-auto max-w-7xl px-6 py-32">
+    <section id="projects" className="relative mx-auto max-w-[1300px] px-6 py-32 md:px-12">
       <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
         <div>
-          <div className="mb-3 inline-block rounded-full glass px-3 py-1 text-xs tracking-widest text-accent">
-            04 · WORK
-          </div>
-          <h2 className="font-display text-4xl font-bold md:text-5xl">
-            مختارات من <span className="text-gradient">المختبر</span>
+          <p className="mb-4 text-[11px] font-medium tracking-[0.3em] text-primary">// 04 · WORK</p>
+          <h2 className="font-display text-4xl font-bold md:text-6xl">
+            Selected <span className="text-primary">Works</span>
           </h2>
-          <p className="mt-3 max-w-2xl text-muted-foreground">
-            أكثر من 30 مشروعاً منشوراً تجمع بين التطبيق الصناعي والذكاء الاصطناعي وتجربة المستخدم.
-          </p>
         </div>
-        <a
-          href="https://github.com/alaamohammed864"
-          target="_blank" rel="noreferrer"
-          className="glass inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs transition-transform hover:scale-105"
-        >
-          <Github className="h-4 w-4" /> كل المستودعات على GitHub
+        <a href="https://github.com/alaamohammed864" target="_blank" rel="noreferrer"
+          className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground">
+          View all on GitHub <ArrowUpRight className="h-4 w-4" />
         </a>
       </div>
 
-      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {projects.map((p, i) => (
-          <motion.article
+          <motion.a
             key={p.title}
+            href={p.href} target="_blank" rel="noreferrer"
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-60px" }}
             transition={{ duration: 0.55, delay: (i % 3) * 0.08, ease: [0.22, 1, 0.36, 1] }}
-            className="glass group relative flex flex-col overflow-hidden rounded-3xl p-6"
+            className="group relative flex flex-col overflow-hidden rounded-3xl border border-border bg-card/30 backdrop-blur-md transition-all duration-500 hover:border-primary/50 hover:shadow-[0_0_40px_oklch(0.62_0.25_300_/_0.25)]"
           >
-            <div className={`absolute -right-10 -top-10 h-32 w-32 rounded-full bg-gradient-to-br ${p.accent} opacity-25 blur-3xl transition-all duration-700 group-hover:opacity-60 group-hover:scale-150`} />
-            <span className="self-start rounded-full bg-secondary/60 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-accent">
-              {p.tag}
-            </span>
-            <h3 className="mt-4 font-display text-xl font-semibold">{p.title}</h3>
-            <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{p.desc}</p>
-            <div className="mt-5 flex items-center gap-3">
-              {p.live && (
-                <a href={p.live} target="_blank" rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs text-accent hover:underline">
-                  <ExternalLink className="h-3.5 w-3.5" /> Live
-                </a>
-              )}
-              {p.repo && (
-                <a href={p.repo} target="_blank" rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground">
-                  <Github className="h-3.5 w-3.5" /> Code
-                </a>
-              )}
+            <div className="relative aspect-[16/10] overflow-hidden">
+              <img
+                src={p.img} alt={p.title} loading="lazy" width={1024} height={640}
+                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent opacity-90" />
+              <div className="absolute right-4 top-4 rounded-full border border-foreground/20 bg-background/60 p-2 opacity-0 backdrop-blur-md transition-all duration-500 group-hover:opacity-100 group-hover:translate-x-0 -translate-x-2">
+                <ArrowUpRight className="h-4 w-4" />
+              </div>
             </div>
-          </motion.article>
+            <div className="flex flex-1 flex-col p-6">
+              <h3 className="font-display text-xl font-semibold transition-colors group-hover:text-primary">{p.title}</h3>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{p.desc}</p>
+              <div className="mt-4 flex flex-wrap gap-1.5">
+                {p.tags.map((t) => (
+                  <span key={t} className="rounded-full bg-secondary/60 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </motion.a>
         ))}
       </div>
     </section>

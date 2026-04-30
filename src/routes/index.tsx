@@ -1,26 +1,25 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Navbar } from "@/components/site/Navbar";
-import { GalaxyHero } from "@/components/site/GalaxyHero";
+import { Hero } from "@/components/site/Hero";
 import { About } from "@/components/site/About";
-import { Skills } from "@/components/site/Skills";
 import { DigitalTwin } from "@/components/site/DigitalTwin";
+import { Showcase3D } from "@/components/site/Showcase3D";
 import { Projects } from "@/components/site/Projects";
-import { Experience } from "@/components/site/Experience";
+import { Skills } from "@/components/site/Skills";
 import { Contact } from "@/components/site/Contact";
-import { SectionDivider } from "@/components/site/SectionDivider";
 
 export const Route = createFileRoute("/")({
   component: Index,
   head: () => ({
     meta: [
-      { title: "علاء محمد · مهندس مواد ومطور ويب AI · البصرة" },
+      { title: "Alaa Mohammed Saleh · Materials Engineer × Creative Technologist" },
       {
         name: "description",
         content:
-          "موقع المهندس علاء محمد — مهندس مواد من جامعة البصرة، مطور واجهات ويب تفاعلية ثلاثية الأبعاد، ومتخصص في الذكاء الاصطناعي والتوائم الرقمية.",
+          "Portfolio of Alaa Mohammed Saleh — Materials Engineer from Basra, Iraq. Building digital twins, 3D web experiences, and AI agents at the intersection of heavy industry and modern web tech.",
       },
-      { property: "og:title", content: "Eng. Alaa Mohammed · Materials & AI Web Architect" },
-      { property: "og:description", content: "Cinematic portfolio — 3D, AI agents, Digital Twins, industrial automation." },
+      { property: "og:title", content: "Alaa Mohammed Saleh · Engineer × Creator" },
+      { property: "og:description", content: "Digital twins · 3D visualizations · AI agents · From oil & gas to the modern web." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -29,24 +28,18 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   return (
-    <div id="top" dir="rtl" lang="ar" className="relative">
+    <div className="relative">
       <Navbar />
       <main>
-        <GalaxyHero />
-        <SectionDivider label="// PROFILE" />
+        <Hero />
         <About />
-        <SectionDivider label="// CAPABILITIES" />
-        <Skills />
-        <SectionDivider label="// LIVE TELEMETRY" />
         <DigitalTwin />
-        <SectionDivider label="// PORTFOLIO" />
+        <Showcase3D />
         <Projects />
-        <SectionDivider label="// FIELD WORK" />
-        <Experience />
-        <SectionDivider label="// LET'S TALK" />
+        <Skills />
         <Contact />
         <footer className="border-t border-border py-10 text-center font-mono text-xs text-muted-foreground">
-          © {new Date().getFullYear()} Alaa Mohammed · Crafted with React, Three.js & ❤ in Basra
+          © {new Date().getFullYear()} Alaa Mohammed Saleh · Crafted with React, Three.js & ❤ in Basra
         </footer>
       </main>
     </div>
